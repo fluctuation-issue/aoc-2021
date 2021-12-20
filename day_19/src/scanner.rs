@@ -405,5 +405,4 @@ mod tests {
 		let identity_rotation = Rotation { coefficients: [0, -1, 0, 1, 0, 0, 0, 0, 1]};
 		assert_eq!(expected, &identity_rotation * position);
 	}
-
 }

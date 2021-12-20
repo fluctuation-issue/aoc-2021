@@ -135,7 +135,7 @@ mod tests {
 	use super::Image;
 	#[test]
 	fn example_2() {
-		let lines = aoc_input::read_input_lines_from_file("puzzle/day_20/example_2.txt").expect("input file not found");
+		let lines = aoc_input::read_input_lines_from_file("../puzzle/day_20/example_2.txt").expect("input file not found");
 		let mut image = Image::load(lines).expect("can not parse input image");
 		image.enhance();
 		image.enhance();

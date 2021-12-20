@@ -1,6 +1,6 @@
 use std::str::FromStr;
 
-use aoc_2021::snail;
+use day_18::snail;
 
 fn make_snail_numbers_sum(numbers: Vec<snail::SnailNumber>) -> std::rc::Rc<std::cell::RefCell<snail::SnailNode>> {
 	assert!(numbers.len() > 1, "not enought numbers to compute their sum");
@@ -63,7 +63,7 @@ fn main() -> aoc_input::Result {
 mod tests {
 	use std::str::FromStr;
 
-	use aoc_2021::snail;
+	use day_18::snail;
 	use super::{make_snail_numbers_sum,compute_max_magnitude};
 
 	fn assert_snail_addition_equals(numbers_to_add: Vec<&str>, expected: &str) {

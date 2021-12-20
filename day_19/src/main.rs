@@ -1,6 +1,6 @@
 use std::collections::{HashMap,HashSet};
 
-use aoc_2021::scanner::{self,Scanner,CoordinatesMap,Position};
+use day_19::scanner::{self,Scanner,CoordinatesMap,Position};
 
 type Transformations = HashMap::<(i32, i32), CoordinatesMap>;
 type TransformationsToApply = Vec<Vec<(i32, i32)>>;

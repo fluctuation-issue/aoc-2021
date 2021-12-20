@@ -1,9 +1,23 @@
-[package]
-name = "aoc-2021"
-version = "0.1.0"
-edition = "2018"
-
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
-
-[dependencies]
-aoc-input={version="0.1.0", path="../Aoc_input"}
+[workspace]
+members = [
+	"day_01",
+	"day_02",
+	"day_03",
+	"day_04",
+	"day_05",
+	"day_06",
+	"day_07",
+	"day_08",
+	"day_09",
+	"day_10",
+	"day_11",
+	"day_12",
+	"day_13",
+	"day_14",
+	"day_15",
+	"day_16",
+	"day_17",
+	"day_18",
+	"day_19",
+	"day_20",
+]

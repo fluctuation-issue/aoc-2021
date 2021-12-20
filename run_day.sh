@@ -1,9 +1,11 @@
 #!/bin/sh
 
-# usage: sh run_day.sh <day> [input file name]
-# run cargo r with the correct binary and set the file path to puzzle/day_XX/<file path>
+# usage: sh ./run_day.sh [day] [input_file_path]
 
-day=$(printf '%02d' "$1")
-puzzle="puzzle/day_$day/"${2:-input.txt}
-cargo r --bin "day_$day" -- "$puzzle"
+current_dir=$(realpath $(dirname "$0"))
+parent=$(dirname "$current_dir")
 
+day="$1"
+input_file_path="$2"
+
+sh "$parent/run_day.sh" "$day" "$input_file_path" 2021
