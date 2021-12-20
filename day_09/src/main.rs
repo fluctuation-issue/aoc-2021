@@ -1,4 +1,4 @@
-use aoc_input::read_input_lines;
+use aoc_utils::input::read_lines;
 
 struct HeightMap {
 	heights: Vec<u8>,
@@ -38,7 +38,7 @@ impl HeightMap {
 }
 
 fn load_height_map() -> Result<HeightMap, Box<dyn std::error::Error>> {
-	let mut lines = read_input_lines()?;
+	let mut lines = read_lines()?;
 	let first_line = lines.next().expect("there must as least be one line");
 	let numbers = first_line?.chars().filter_map(|n| n.to_digit(10).map(|c| c as u8)).collect::<Vec<_>>();
 	let width = numbers.len();

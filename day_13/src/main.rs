@@ -1,6 +1,6 @@
 use std::str::FromStr;
 
-use aoc_input;
+use aoc_utils::input;
 
 #[derive(Clone)]
 enum Fold {
@@ -151,7 +151,7 @@ fn load_instructions() -> Result<Instructions, Box<dyn std::error::Error>> {
 	let mut points = Vec::new();
 	let mut read_folds = false;
 
-	for line in aoc_input::read_input_lines()? {
+	for line in input::read_lines()? {
 		let line = line?;
 		if line.is_empty() {
 			read_folds = true;
@@ -175,7 +175,7 @@ fn load_instructions() -> Result<Instructions, Box<dyn std::error::Error>> {
 	Ok(Instructions { width, height, points, folds })
 }
 
-fn part_1(mut instructions: Instructions) -> aoc_input::Result {
+fn part_1(mut instructions: Instructions) -> input::Result {
 	println!("{}", instructions);
 	instructions.fold();
 	println!("{}", instructions);
@@ -183,14 +183,14 @@ fn part_1(mut instructions: Instructions) -> aoc_input::Result {
 	Ok(())
 }
 
-fn part_2(mut instructions: Instructions) -> aoc_input::Result {
+fn part_2(mut instructions: Instructions) -> input::Result {
 	println!("{}", instructions);
 	while instructions.fold() {}
 	println!("{}", instructions);
 	Ok(())
 }
 
-fn main() -> aoc_input::Result {
+fn main() -> input::Result {
 	let instructions = load_instructions()?;
 	part_1(instructions.clone())?;
 	part_2(instructions)

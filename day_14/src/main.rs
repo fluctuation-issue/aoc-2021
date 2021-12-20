@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use aoc_input;
+use aoc_utils::input;
 
 #[derive(Clone)]
 struct NaivePolymerization {
@@ -10,7 +10,7 @@ struct NaivePolymerization {
 impl NaivePolymerization {
 	fn load() -> Result<Self, Box<dyn std::error::Error>> {
 		let mut insertion_rules = HashMap::new();
-		let mut lines = aoc_input::read_input_lines()?;
+		let mut lines = input::read_lines()?;
 		let polymer_template = lines.next().expect("can not get the first line (polumerization template")?;
 		let _ = lines.next();
 		for line in lines {
@@ -103,7 +103,7 @@ impl Polymerization {
 	}
 }
 
-fn part_1(mut polymerization: NaivePolymerization) -> aoc_input::Result {
+fn part_1(mut polymerization: NaivePolymerization) -> input::Result {
 	const STEPS: usize = 10;
 	println!("======");
 	println!("PART 1");
@@ -126,7 +126,7 @@ fn part_1(mut polymerization: NaivePolymerization) -> aoc_input::Result {
 	Ok(())
 }
 
-fn part_2(mut polymerization: Polymerization) -> aoc_input::Result {
+fn part_2(mut polymerization: Polymerization) -> input::Result {
 	const STEPS: usize = 40;
 	println!("======");
 	println!("PART 2");
@@ -172,7 +172,7 @@ fn part_2(mut polymerization: Polymerization) -> aoc_input::Result {
 	Ok(())
 }
 
-fn main() -> aoc_input::Result {
+fn main() -> input::Result {
 	let naive_polymerization = NaivePolymerization::load()?;
 	let polymerization = naive_polymerization.clone().into();
 	part_1(naive_polymerization)?;

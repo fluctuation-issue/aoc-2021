@@ -10,7 +10,7 @@ struct TargetArea {
 
 impl TargetArea {
 	fn load() -> Result<Self, Box<dyn std::error::Error>> {
-		let mut lines = aoc_input::read_input_lines()?;
+		let mut lines = aoc_utils::input::read_lines()?;
 		let line = lines.next().expect("can not read the first line")?;
 		let result = TargetArea::from_str(&line)?;
 		assert!(result.x > 0, "x must be positive");
@@ -177,7 +177,7 @@ fn part_2(target_area: &TargetArea) {
 	println!("count: {}", sum);
 }
 
-fn main () -> aoc_input::Result {
+fn main () -> aoc_utils::Result {
 	let target_area = TargetArea::load()?;
 	println!("{:?}", target_area);
 	part_1(&target_area);

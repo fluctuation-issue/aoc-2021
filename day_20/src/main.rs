@@ -12,7 +12,7 @@ fn is_lit(character: char) -> bool {
 }
 
 impl Image {
-	fn load(mut lines: aoc_input::Lines) -> Result<Self, Box<dyn std::error::Error>> {
+	fn load(mut lines: aoc_utils::Lines) -> Result<Self, Box<dyn std::error::Error>> {
 		let enhancement: Vec<_> = lines.next().expect("first line")?.chars().map(|character| is_lit(character)).collect();
 		assert_eq!(enhancement.len(), 512);
 		lines.next();
@@ -123,8 +123,8 @@ fn part_2(mut image: Image) {
 	println!("Lit: {}", image.lit());
 }
 
-fn main() -> aoc_input::Result {
-	let image = Image::load(aoc_input::read_input_lines()?)?;
+fn main() -> aoc_utils::Result {
+	let image = Image::load(aoc_utils::input::read_lines()?)?;
 	part_1(image.clone());
 	part_2(image);
 	Ok(())
@@ -135,7 +135,7 @@ mod tests {
 	use super::Image;
 	#[test]
 	fn example_2() {
-		let lines = aoc_input::read_input_lines_from_file("../puzzle/day_20/example_2.txt").expect("input file not found");
+		let lines = aoc_utils::input::read_lines_from_file("../day_20/puzzle/example_2.txt").expect("input file not found");
 		let mut image = Image::load(lines).expect("can not parse input image");
 		image.enhance();
 		image.enhance();

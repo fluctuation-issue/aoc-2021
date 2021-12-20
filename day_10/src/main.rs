@@ -1,6 +1,6 @@
 use std::convert::TryInto;
 
-use aoc_input::read_input_lines;
+use aoc_utils::input::read_lines;
 
 #[derive(Eq, PartialEq, Clone, Debug)]
 enum Bracket {
@@ -65,8 +65,8 @@ impl std::fmt::Display for ChunkItem {
 	}
 }
 
-fn part_1() -> aoc_input::Result {
-	let lines = read_input_lines()?;
+fn part_1() -> aoc_utils::Result {
+	let lines = read_lines()?;
 	let mut score = 0;
 
 	for (line_index, line) in lines.filter_map(|line| line.ok()).enumerate() {
@@ -108,8 +108,8 @@ fn part_1() -> aoc_input::Result {
 	Ok(())
 }
 
-fn part_2() -> aoc_input::Result {
-	let lines = read_input_lines()?;
+fn part_2() -> aoc_utils::Result {
+	let lines = read_lines()?;
 	let mut scores = Vec::<u64>::new();
 	println!("==================================================================");
 	println!("PART 2");
@@ -181,7 +181,7 @@ fn part_2() -> aoc_input::Result {
 	Ok(())
 }
 
-fn main() -> aoc_input::Result {
+fn main() -> aoc_utils::Result {
 	part_1()?;
 	part_2()
 }

@@ -1,11 +1,11 @@
-use aoc_input::{read_input_lines, read_input_lines_to_vec};
+use aoc_utils::input::{read_lines, read_lines_to_vec};
 
 fn part_1() -> Result<(), Box<dyn std::error::Error>> {
 	const BITS_COUNT: usize = 12;
 
 	let mut bits = [0; BITS_COUNT]; // count the number of ones
 	let mut total = 0;
-	for line in read_input_lines()? {
+	for line in read_lines()? {
 		let line = line?;
 		let current = i32::from_str_radix(&line, 2)?;
 
@@ -31,7 +31,7 @@ fn part_1() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn part_2() -> Result<(), Box<dyn std::error::Error>> {
-	let numbers = read_input_lines_to_vec()?;
+	let numbers = read_lines_to_vec()?;
 
 	let oxygen_generator_rating = find_rate(numbers.iter().collect(), filter_oxygen_generator_rating).expect("can not find O2");
 	let co2_scrubber_rating = find_rate(numbers.iter().collect(), filter_co2_scrubber_rating).expect("can not find co2");

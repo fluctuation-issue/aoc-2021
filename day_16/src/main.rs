@@ -1,4 +1,4 @@
-use aoc_input;
+use aoc_utils::input;
 
 struct Bits {
 	bytes: Vec<u8>,
@@ -194,7 +194,7 @@ fn version_sum(packet: &Packet) -> u32 {
 }
 
 fn part_1() -> Result<Vec<(String, Vec<Packet>)>, Box<dyn std::error::Error>> {
-	let lines = aoc_input::read_input_lines()?;
+	let lines = input::read_lines()?;
 	let mut result_packets = Vec::new();
 	println!("=====\nPART 1");
 	for line in lines {
@@ -217,7 +217,7 @@ fn part_2(packets_list: Vec<(String, Vec<Packet>)>) {
 	}
 }
 
-fn main() -> aoc_input::Result {
+fn main() -> input::Result {
 	let packets_list = part_1()?;
 	part_2(packets_list);
 	Ok(())

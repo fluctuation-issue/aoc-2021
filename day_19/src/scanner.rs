@@ -21,7 +21,7 @@ impl Scanner {
 		let mut result = Vec::new();
 		let mut beacons = Vec::new();
 		let mut id = -1;
-		let lines = aoc_input::read_input_lines()?;
+		let lines = aoc_utils::input::read_lines()?;
 		for line in lines {
 			let line = line?;
 			if line.is_empty() {

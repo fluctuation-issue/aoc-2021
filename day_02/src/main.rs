@@ -1,6 +1,6 @@
 use std::str::FromStr;
 
-use aoc_input::read_input_lines;
+use aoc_utils::input::read_lines;
 
 enum SubmarineCommand
 {
@@ -56,7 +56,7 @@ fn part_1() -> Result<(), Box<dyn std::error::Error>> {
 	let mut position = 0;
 	let mut depth = 0;
 
-	for line in read_input_lines()? {
+	for line in read_lines()? {
 		let line = line?;
 		let command = SubmarineCommand::from_str(&line)?;
 		match command {
@@ -75,7 +75,7 @@ fn part_2() -> Result<(), Box<dyn std::error::Error>> {
 	let mut depth = 0;
 	let mut aim = 0;
 
-	for line in read_input_lines()? {
+	for line in read_lines()? {
 		let line = line?;
 		let command = SubmarineCommand::from_str(&line)?;
 		match command {

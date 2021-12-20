@@ -109,7 +109,7 @@ fn part_2(scanners: &Vec<Scanner>, transformations: &Transformations, all_transf
 	println!("Manhattan distance: {}", max_distance);
 }
 
-fn main() -> aoc_input::Result {
+fn main() -> aoc_utils::Result {
 	let scanners = Scanner::load()?;
 	let (transformations, all_transformations_to_apply) = get_all_transformations(&scanners);
 	part_1(&scanners, &transformations, &all_transformations_to_apply);

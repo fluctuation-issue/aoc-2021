@@ -1,4 +1,4 @@
-use aoc_input::read_input_lines_to_vec;
+use aoc_utils::input::read_lines_to_vec;
 
 #[derive(Clone)]
 struct Grid {
@@ -80,7 +80,7 @@ impl std::fmt::Display for Grid {
 
 fn read_octopuses() -> Result<Grid, Box<dyn std::error::Error>> {
 	let mut result = Vec::new();
-	let grid = read_input_lines_to_vec()?.into_iter().map(|line| {
+	let grid = read_lines_to_vec()?.into_iter().map(|line| {
 		line.chars().filter_map(|character| character.to_digit(10)).collect::<Vec<_>>()
 	}).collect::<Vec<_>>();
 	assert!(!grid.is_empty(), "must provided at least one line");
@@ -91,7 +91,7 @@ fn read_octopuses() -> Result<Grid, Box<dyn std::error::Error>> {
 	Ok(Grid { width: grid[0].len(), height: grid.len(), cases: result})
 }
 
-fn part_1(mut grid: Grid) -> aoc_input::Result {
+fn part_1(mut grid: Grid) -> aoc_utils::input::Result {
 	pub const STEPS: usize = 100;
 	let mut result = 0;
 	println!("Before any steps\n{}", grid);
@@ -105,7 +105,7 @@ fn part_1(mut grid: Grid) -> aoc_input::Result {
 	Ok(())
 }
 
-fn part_2(mut grid: Grid) -> aoc_input::Result {
+fn part_2(mut grid: Grid) -> aoc_utils::input::Result {
 	let mut step = 0;
 	println!("Before any steps\n{}", grid);
 	loop {
@@ -122,7 +122,7 @@ fn part_2(mut grid: Grid) -> aoc_input::Result {
 	Ok(())
 }
 
-fn main() -> aoc_input::Result {
+fn main() -> aoc_utils::input::Result {
 	let grid = read_octopuses()?;
 	part_1(grid.clone())?;
 	part_2(grid)

@@ -1,7 +1,7 @@
-use aoc_input::read_input_lines;
+use aoc_utils::input::read_lines;
 
 fn find_least_fuel_position<F: Fn(i32, i32) -> i32>(fuel_consumption: F) -> Result<(), Box<dyn std::error::Error>> {
-	let mut crab_positions: Vec<i32> = read_input_lines()?.next().expect("can not read first input line")?.split(",").map(|line| line.parse::<i32>()).collect::<Result<Vec<_>,_>>()?;
+	let mut crab_positions: Vec<i32> = read_lines()?.next().expect("can not read first input line")?.split(",").map(|line| line.parse::<i32>()).collect::<Result<Vec<_>,_>>()?;
 	if crab_positions.is_empty() {
 		panic!("need at least one crab position");
 	}

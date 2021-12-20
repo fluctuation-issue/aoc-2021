@@ -1,4 +1,4 @@
-use aoc_input::read_input_lines;
+use aoc_utils::input::read_lines;
 
 const BOARD_SIZE: usize = 5;
 
@@ -57,7 +57,7 @@ impl Board {
 }
 
 fn load_boards() -> Result<(Vec<i32>, Vec<Board>), Box<dyn std::error::Error>> {
-	let mut lines = read_input_lines()?;
+	let mut lines = read_lines()?;
 	let numbers = lines.next().expect("can not get the random numbers").unwrap().split(",").filter_map(|number| number.parse::<i32>().ok()).collect::<Vec<_>>();
 
 	let mut boards = Vec::new();

@@ -1,6 +1,6 @@
 use std::collections::{HashMap,HashSet};
 
-use aoc_input;
+use aoc_utils::input;
 
 struct Segment {
 	name: String,
@@ -22,7 +22,7 @@ fn push_segment(into: &mut HashMap<String, Segment>, from: &String, to: &String)
 }
 
 fn load_segments() -> Result<HashMap<String, Segment>, Box<dyn std::error::Error>> {
-	let lines = aoc_input::read_input_lines()?;
+	let lines = input::read_lines()?;
 	let mut segments = HashMap::<String, Segment>::new();
 	for line in lines {
 		let line = line?;
@@ -94,7 +94,7 @@ impl<'a> Walker<'a> {
 	}
 }
 
-fn part_1(segments: &HashMap<String, Segment>) -> aoc_input::Result {
+fn part_1(segments: &HashMap<String, Segment>) -> input::Result {
 	for segment in segments.values() {
 		println!("{}", segment);
 	}
@@ -104,7 +104,7 @@ fn part_1(segments: &HashMap<String, Segment>) -> aoc_input::Result {
 	Ok(())
 }
 
-fn part_2(segments: &HashMap<String, Segment>) -> aoc_input::Result {
+fn part_2(segments: &HashMap<String, Segment>) -> input::Result {
 	for segment in segments.values() {
 		println!("{}", segment);
 	}
@@ -119,7 +119,7 @@ fn part_2(segments: &HashMap<String, Segment>) -> aoc_input::Result {
 	Ok(())
 }
 
-fn main() -> aoc_input::Result {
+fn main() -> input::Result {
 	let segments = load_segments()?;
 	part_1(&segments)?;
 	part_2(&segments)

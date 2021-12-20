@@ -1,4 +1,4 @@
-use aoc_input;
+use aoc_utils;
 
 #[derive(Clone)]
 struct Grid {
@@ -18,7 +18,7 @@ impl std::fmt::Display for Grid {
 
 impl Grid {
 	fn load() -> Result<Self, Box<dyn std::error::Error>> {
-		let mut lines = aoc_input::read_input_lines()?;
+		let mut lines = aoc_utils::input::read_lines()?;
 		let first_line = lines.next().expect("can not get the firt line")?;
 		let width = first_line.len();
 		let mut cases: Vec<u8> = first_line.chars().filter_map(|character| Some(character.to_digit(10)? as u8)).collect();
@@ -309,7 +309,7 @@ fn part_2(grid: Grid) {
 	println!("Total risk level: {}", sum);
 }
 
-fn main() -> aoc_input::Result {
+fn main() -> aoc_utils::Result {
 	let grid = Grid::load()?;
 	println!("{}", grid);
 	part_1(grid.clone());

@@ -40,7 +40,7 @@ fn parse_simple_digits(text: &str) -> Option<u8> {
 }
 
 fn part_1() -> Result<(), Box<dyn std::error::Error>> {
-	let lines = aoc_input::read_input_lines()?;
+	let lines = aoc_utils::input::read_lines()?;
 	let mut counter = 0;
 	let mut is_output;
 	for line in lines {
@@ -163,7 +163,7 @@ fn resolve_not_found(parser: &mut DigitParser, not_found: Vec<&str>) {
 }
 
 fn part_2() -> Result<(), Box<dyn std::error::Error>> {
-	let lines = aoc_input::read_input_lines()?;
+	let lines = aoc_utils::input::read_lines()?;
 	let mut is_output;
 	let mut result = 0;
 	for line in lines {

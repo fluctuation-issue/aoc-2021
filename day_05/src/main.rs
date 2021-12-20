@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::str::FromStr;
 
-use aoc_input::read_input_lines;
+use aoc_utils::input::read_lines;
 
 #[derive(Hash,Eq,PartialEq)]
 struct Point
@@ -119,7 +119,7 @@ impl Line {
 }
 
 fn get_lines() -> Result<Vec<Line>, Box<dyn std::error::Error>> {
-	let lines = read_input_lines()?;
+	let lines = read_lines()?;
 	Ok(lines.into_iter().filter_map(|line| line.ok().and_then(|line| line.parse::<Line>().ok())).collect::<Vec<_>>())
 }
 

@@ -1,4 +1,4 @@
-use aoc_input::read_input_lines;
+use aoc_utils::input::read_lines;
 
 fn brute_force(days: usize, mut fishes: Vec<i32>) -> Vec<i32>{
 	let mut next_fishes = Vec::new();
@@ -59,7 +59,7 @@ fn hash_map(days: usize, initial_fishes: Vec<i32>) -> std::collections::HashMap<
 fn circle_buffer(days: usize) -> std::io::Result<u128> {
 	let mut buffer = [0u128; 9];
 
-	let line = read_input_lines()?.next().expect("did not get any lines")?;
+	let line = read_lines()?.next().expect("did not get any lines")?;
 	for n in line.split(",") {
 		let counter = n.parse::<usize>().expect("fish countdown must be a positive integer");
 		buffer[counter] += 1;
@@ -74,7 +74,7 @@ fn circle_buffer(days: usize) -> std::io::Result<u128> {
 }
 
 fn load_fishes() -> std::io::Result<Vec<i32>> {
-	let mut lines = read_input_lines()?;
+	let mut lines = read_lines()?;
 	let line = lines.next().expect("did not get any line")?;
 	Ok(line.split(",").filter_map(|number| number.parse::<i32>().ok()).collect::<Vec<_>>())
 }

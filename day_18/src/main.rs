@@ -16,13 +16,13 @@ fn part_1(lines: &Vec<String>) {
 	println!("Magnitude: {}", sum.borrow().magnitude());
 }
 
-fn compute_sum_magnitude(lhs_line: &str, rhs_line: &str) -> aoc_input::Result<u32> {
+fn compute_sum_magnitude(lhs_line: &str, rhs_line: &str) -> aoc_utils::Result<u32> {
 	let lhs = snail::SnailNumber::from_str(lhs_line)?;
 	let rhs = snail::SnailNumber::from_str(rhs_line)?;
 	Ok((lhs + rhs).borrow().magnitude())
 }
 
-fn compute_max_magnitude<S: AsRef<str>>(lines: &[S]) -> aoc_input::Result<(u32, usize, usize)> {
+fn compute_max_magnitude<S: AsRef<str>>(lines: &[S]) -> aoc_utils::Result<(u32, usize, usize)> {
 	let mut max_magnitude = 0;
 	let (mut max_lhs_index, mut max_rhs_index) = (0, 0);
 	for (lhs_index, lhs) in lines.iter().enumerate() {
@@ -45,7 +45,7 @@ fn compute_max_magnitude<S: AsRef<str>>(lines: &[S]) -> aoc_input::Result<(u32, 
 	Ok((max_magnitude, max_lhs_index, max_rhs_index))
 }
 
-fn part_2(lines: &Vec<String>) -> aoc_input::Result {
+fn part_2(lines: &Vec<String>) -> aoc_utils::Result {
 	let (max_magnitude, max_lhs_index, max_rhs_index) = compute_max_magnitude(&lines)?;
 	println!("Max magnitude: {}", max_magnitude);
 	println!("Lhs: {} {}", max_lhs_index, lines[max_lhs_index]);
@@ -53,8 +53,8 @@ fn part_2(lines: &Vec<String>) -> aoc_input::Result {
 	Ok(())
 }
 
-fn main() -> aoc_input::Result {
-	let lines = aoc_input::read_input_lines_to_vec()?;
+fn main() -> aoc_utils::Result {
+	let lines = aoc_utils::input::read_lines_to_vec()?;
 	part_1(&lines);
 	part_2(&lines)
 }
