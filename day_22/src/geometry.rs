@@ -6,6 +6,16 @@ pub struct Point
 	pub z: i32,
 }
 
+impl Point {
+	pub fn zero() -> Self {
+		Self { x: 0, y: 0, z: 0 }
+	}
+
+	pub fn new(x: i32, y: i32, z: i32) -> Self {
+		Self { x, y, z }
+	}
+}
+
 impl std::fmt::Display for Point {
 	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		write!(f, "({},{},{})", self.x, self.y, self.z)
@@ -18,7 +28,7 @@ impl std::fmt::Debug for Point {
 	}
 }
 
-#[derive(Clone,Eq,PartialEq,Debug)]
+#[derive(Clone,Eq,PartialEq)]
 pub struct Region
 {
 	pub origin: Point,
@@ -30,6 +40,12 @@ pub struct Region
 impl std::fmt::Display for Region {
 	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		write!(f, "{:?} ({}x{}x{})", self.origin, self.width, self.height, self.depth)
+	}
+}
+
+impl std::fmt::Debug for Region {
+	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		write!(f, "region: origin {:08}, {:08}, {:08} / size {:08}w {:08}h {:08}d", self.origin.x, self.origin.y, self.origin.z, self.width, self.height, self.depth)
 	}
 }
 
@@ -69,11 +85,15 @@ impl Region {
 		)
 	}
 
-	fn intersection(&self, other: &Self) -> Option<Self> {
+	pub fn intersection(&self, other: &Self) -> Option<Self> {
 		if self.intersects(other) {
 			let x_range = std::cmp::max(self.origin.x, other.origin.x)..(std::cmp::min(self.end_x(), other.end_x())+1);
 			let y_range = std::cmp::max(self.origin.y, other.origin.y)..(std::cmp::min(self.end_y(), other.end_y())+1);
 			let z_range = std::cmp::max(self.origin.z, other.origin.z)..(std::cmp::min(self.end_z(), other.end_z())+1);
+
+			assert!(x_range.start < x_range.end);
+			assert!(y_range.start < y_range.end);
+			assert!(z_range.start < z_range.end);
 			Some(Self::from_ranges(x_range, y_range, z_range))
 		} else {
 			None
@@ -103,6 +123,7 @@ mod tests {
 		let test_region = Region::from_ranges(10..12, 3..5, 7..9);
 		assert!(test_region.intersects(&Region::from_ranges(11..12, 4..6, 5..8)));
 		assert!(!test_region.intersects(&Region::from_ranges(12..13, 0..1, 0..1)));
+		assert!(!test_region.intersects(&Region::from_ranges(12..13, 3..5, 7..9)));
 		assert_eq!(test_region.intersection(&test_region), Some(test_region.clone()));
 		assert_eq!(test_region.intersection(&Region::from_ranges(12..13, 0..1, 0..1)), None);
 		assert_eq!(test_region.intersection(&Region::from_ranges(16..20, 3..5, 7..9)), None);
