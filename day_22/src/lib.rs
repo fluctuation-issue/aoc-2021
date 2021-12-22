@@ -5,7 +5,7 @@ pub mod geometry;
 pub use geometry::{Point,Region};
 mod range;
 
-const SPLIT_THRESHOLD: usize = 4;
+const SPLIT_THRESHOLD: usize = 16;
 
 #[derive(Clone)]
 pub struct RebootSteps
@@ -85,26 +85,14 @@ impl RebootStep {
 
 fn compute_on_cubes_for_intersecting_steps(steps: &Vec<RebootStep>) -> u64 {
 	let steps = filter_steps_to_remove_overwritten(steps);
-	let mut result = 0;
-	for current_steps in split_steps(steps.into_iter().map(Clone::clone).collect()) {
-		if current_steps.len() == 1 {
-			if current_steps[0].set_on {
-				result += current_steps[0].region.size();
-			}
-		} else {
-			result += compute_on_cubes_with_ranges(&current_steps[..]);
-		}
-	}
-	result
+	split_steps(steps.into_iter().map(Clone::clone).collect())
 }
 
-fn split_steps(steps: Vec<RebootStep>) -> Vec<Vec<RebootStep>>
+fn split_steps(steps: Vec<RebootStep>) -> u64
 {
-	println!("LENGTH before split: {}", steps.len());
 	if steps.len() < SPLIT_THRESHOLD {
-		vec![steps]
+		compute_on_cubes_with_ranges(&steps[..])
 	} else {
-		let before = steps.iter().map(|step| step.region.size()).sum::<u64>();
 		let (min, max) = steps.iter().fold((Point::new(i32::MAX, i32::MAX, i32::MAX), Point::new(i32::MIN, i32::MIN, i32::MIN)), |mut acc, current| {
 			acc.0.x = std::cmp::min(current.region.origin.x, acc.0.x);
 			acc.0.y = std::cmp::min(current.region.origin.y, acc.0.y);
@@ -117,7 +105,7 @@ fn split_steps(steps: Vec<RebootStep>) -> Vec<Vec<RebootStep>>
 		let mid_x = (max.x - min.x) / 2 + min.x;
 		let mid_y = (max.y - min.y) / 2 + min.y;
 		let mid_z = (max.z - min.z) / 2 + min.z;
-		let mut result = vec![vec![]; 8];
+		let mut splitted = vec![vec![]; 8];
 		// create 8 regions by splitting the steps
 		let regions = (0..8).map(|region_index| {
 			let region_z = region_index / 4;
@@ -136,31 +124,19 @@ fn split_steps(steps: Vec<RebootStep>) -> Vec<Vec<RebootStep>>
 			region
 
 		}).collect::<Vec<_>>();
-		let mut temp = vec![vec![]; 8];
 		for (region_index, region) in regions.iter().enumerate() {
-			for (step_index, step) in steps.iter().enumerate() {
+			for step in steps.iter() {
 				if step.region.is_fully_included(&region) {
-					temp[region_index].push(step_index);
-					result[region_index].push(step.clone());
+					splitted[region_index].push(step.clone());
 				} else {
 					if let Some(split_region) = step.region.intersection(&region) {
-						temp[region_index].push(step_index);
 						let splitted_step =  RebootStep { set_on: step.set_on, region: split_region};
-						result[region_index].push(splitted_step);
+						splitted[region_index].push(splitted_step);
 					}
 				}
 			}
 		}
-		for region in &regions {
-			println!("region: {:?}", region);
-		}
-		let after = result.iter().flatten().map(|step| step.region.size()).sum::<u64>();
-		assert_eq!(before, after, "before {} !== after {}", before, after);
-		println!("{:?}", result.iter().map(|group| group.len()).collect::<Vec<_>>());
-		for group in &result {
-			println!("{:?}", group);
-		}
-		result
+		splitted.into_iter().map(|group| compute_on_cubes(&group)).sum()
 	}
 }
 

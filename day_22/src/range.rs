@@ -42,6 +42,12 @@ impl std::cmp::Ord for InclusiveRange {
 pub fn find_all_ranges(ranges: &Vec<InclusiveRange>) -> Vec<InclusiveRange>
 {
 	fn reduce_intersection_group(group: Vec<InclusiveRange>) -> Vec<InclusiveRange> {
+		match group.len() {
+			0 => panic!("no ranges"),
+			1 => return group,
+			_ => (),
+		}
+
 		let mut result = Vec::new();
 		let mut values = group.iter().fold(HashSet::new(), |mut acc, current| {
 			acc.insert(current.start);
@@ -49,21 +55,19 @@ pub fn find_all_ranges(ranges: &Vec<InclusiveRange>) -> Vec<InclusiveRange>
 			acc
 		}).into_iter().collect::<Vec<_>>();
 		values.sort();
-		if values.len() < 2 {
-			return vec![]
-		}
-		result.push(InclusiveRange { start: values[0], end: values[1] - 1});
-		let mut previous = values[1];
-		for current in &values[1..values.len()-1] {
-			if *current - previous > 1 {
-				result.push(InclusiveRange { start: previous+1, end: *current-1 });
+		let mut previous = values[0];
+		for value in &values {
+			if value - previous > 0 {
+				result.push(InclusiveRange { start: previous, end: value-1 });
 			}
-			result.push(InclusiveRange { start: *current, end: *current });
-			previous = *current;
+			result.push(InclusiveRange { start: *value, end: *value });
+			previous = value+1;
 		}
-		result.push(InclusiveRange { start: previous+1, end: values[values.len()-1] });
-
 		result
+	}
+
+	if ranges.len() < 2 {
+		return ranges.clone();
 	}
 
 	// make sure ranges are unique and sorted
@@ -79,6 +83,7 @@ pub fn find_all_ranges(ranges: &Vec<InclusiveRange>) -> Vec<InclusiveRange>
 			None => intersection_groups.push(vec![range])
 		}
 	}
-	intersection_groups.into_iter().map(reduce_intersection_group).flatten().collect()
+	let result = intersection_groups.into_iter().map(reduce_intersection_group).flatten().collect();
+	result
 }
 

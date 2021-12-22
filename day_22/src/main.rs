@@ -54,6 +54,11 @@ mod tests {
 	}
 
 	#[test]
+	fn test_part_2_input() {
+		aoc_utils::test::assert_solution_from_example_with_resource::<RebootSteps,_,_>(part_2, aoc_utils::test::ExampleInputFilePath::Custom(std::path::PathBuf::from("puzzle/input.txt")), 1284561759639324).expect("could not parse example");
+	}
+
+	#[test]
 	fn test_part_1_example_3() {
 		aoc_utils::test::assert_solution_from_example_with_resource::<RebootSteps,_,_>(part_1, aoc_utils::test::ExampleInputFilePath::Version(3), 474140).expect("could not parse example");
 	}
