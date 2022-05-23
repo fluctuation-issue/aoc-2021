@@ -1,7 +1,5 @@
 use std::str::FromStr;
 
-use aoc_utils::input;
-
 #[derive(Clone)]
 enum Fold {
 	Horizontal(u32),
@@ -17,7 +15,7 @@ impl std::fmt::Display for Fold {
 	}
 }
 
-#[derive(Eq,PartialEq,Clone,Hash,Debug)]
+#[derive(Eq, PartialEq, Clone, Hash, Debug)]
 struct Point {
 	x: u32,
 	y: u32,
@@ -28,7 +26,7 @@ impl std::cmp::Ord for Point {
 		let y_cmp = self.y.cmp(&other.y);
 		match y_cmp {
 			std::cmp::Ordering::Equal => self.x.cmp(&other.x),
-			_ => y_cmp
+			_ => y_cmp,
 		}
 	}
 }
@@ -51,7 +49,7 @@ impl std::fmt::Display for PointParseError {
 		match self {
 			Self::MissingX => write!(f, "The field x is missing"),
 			Self::MissingY => write!(f, "The field y is missing"),
-			Self::InvalidNumber(error) => write!(f, "Invalid number: {}", error)
+			Self::InvalidNumber(error) => write!(f, "Invalid number: {}", error),
 		}
 	}
 }
@@ -61,7 +59,7 @@ impl std::error::Error for PointParseError {}
 impl std::str::FromStr for Point {
 	type Err = PointParseError;
 	fn from_str(text: &str) -> Result<Self, Self::Err> {
-		let mut components = text.split(",");
+		let mut components = text.split(',');
 		let x = match components.next() {
 			Some(x) => match x.parse::<u32>() {
 				Ok(x) => x,
@@ -100,7 +98,7 @@ impl std::fmt::Display for Instructions {
 				}
 				y += 1;
 				x = 0;
-				writeln!(f, "")?;
+				writeln!(f)?;
 			}
 			while x < point.x as usize {
 				write!(f, ".")?;
@@ -114,52 +112,97 @@ impl std::fmt::Display for Instructions {
 				x += 1;
 				write!(f, ".")?;
 			}
-			writeln!(f, "")?;
+			writeln!(f)?;
 			x = 0;
 			y += 1;
 		}
 		for fold in &self.folds {
 			writeln!(f, "{}", fold)?;
 		}
-		write!(f, "")
+		Ok(())
 	}
 }
 
 impl Instructions {
 	fn fold(&mut self) -> bool {
 		if self.folds.is_empty() {
-			return false
+			return false;
 		}
 
-		let mut new_points: std::collections::HashSet::<Point> = self.points.clone().into_iter().collect();
+		let mut new_points: std::collections::HashSet<Point> =
+			self.points.clone().into_iter().collect();
 		let fold = self.folds.remove(0);
 		match fold {
-			Fold::Horizontal(y) => new_points = new_points.into_iter().map(|point| Point { x: point.x, y: if point.y < y { point.y } else { 2 * y - point.y } }).collect(),
-			Fold::Vertical(x) => new_points = new_points.into_iter().map(|point| Point { x: if point.x < x { point.x } else { 2 * x - point.x }, y: point.y }).collect(),
+			Fold::Horizontal(y) => {
+				new_points = new_points
+					.into_iter()
+					.map(|point| Point {
+						x: point.x,
+						y: if point.y < y {
+							point.y
+						} else {
+							2 * y - point.y
+						},
+					})
+					.collect()
+			}
+			Fold::Vertical(x) => {
+				new_points = new_points
+					.into_iter()
+					.map(|point| Point {
+						x: if point.x < x {
+							point.x
+						} else {
+							2 * x - point.x
+						},
+						y: point.y,
+					})
+					.collect()
+			}
 		}
 		self.points = new_points.into_iter().collect();
 		self.points.sort();
-		self.width = self.points.iter().map(|point| point.x).max().expect("can not get the grid width") as usize + 1;
-		self.height = self.points.iter().map(|point| point.y).max().expect("can not get the grid height") as usize + 1;
+		self.width = self
+			.points
+			.iter()
+			.map(|point| point.x)
+			.max()
+			.expect("can not get the grid width") as usize
+			+ 1;
+		self.height = self
+			.points
+			.iter()
+			.map(|point| point.y)
+			.max()
+			.expect("can not get the grid height") as usize
+			+ 1;
 
 		!self.folds.is_empty()
 	}
 }
 
-fn load_instructions() -> Result<Instructions, Box<dyn std::error::Error>> {
+fn load_instructions(
+	lines: aoc_utils::input::Lines,
+) -> Result<Instructions, Box<dyn std::error::Error>> {
 	let mut folds = Vec::new();
 	let mut points = Vec::new();
 	let mut read_folds = false;
 
-	for line in input::read_lines()? {
+	for line in lines {
 		let line = line?;
 		if line.is_empty() {
 			read_folds = true;
 		} else if read_folds {
-			let components = line.split("=").collect::<Vec<_>>();
-			assert_eq!(components.len(), 2, "Fold instruction can only contain one equal sign '='");
-			let coordinate = components[1].parse::<u32>().expect("Fold value must be an integer");
-			if components[0].ends_with("y") {
+			let components = line.split('=').collect::<Vec<_>>();
+			assert_eq!(
+				components.len(),
+				2,
+				"Fold instruction can only contain one equal sign '='"
+			);
+			let coordinate = components[1]
+				.parse::<u32>()
+				.expect("Fold value must be an integer");
+			if components[0].ends_with('y') {
 				folds.push(Fold::Horizontal(coordinate));
 			} else {
 				folds.push(Fold::Vertical(coordinate));
@@ -168,30 +211,49 @@ fn load_instructions() -> Result<Instructions, Box<dyn std::error::Error>> {
 			points.push(Point::from_str(&line)?);
 		}
 	}
-	let width = points.iter().map(|point| point.x).max().expect("can not get the grid width") as usize + 1;
-	let height = points.iter().map(|point| point.y).max().expect("can not get the grid height") as usize + 1;
+	let width = points
+		.iter()
+		.map(|point| point.x)
+		.max()
+		.expect("can not get the grid width") as usize
+		+ 1;
+	let height = points
+		.iter()
+		.map(|point| point.y)
+		.max()
+		.expect("can not get the grid height") as usize
+		+ 1;
 	points.sort();
 
-	Ok(Instructions { width, height, points, folds })
+	Ok(Instructions {
+		width,
+		height,
+		points,
+		folds,
+	})
 }
 
-fn part_1(mut instructions: Instructions) -> input::Result {
+fn part_1(mut instructions: Instructions) -> usize {
 	println!("{}", instructions);
 	instructions.fold();
 	println!("{}", instructions);
-	println!("Number of points: {}", instructions.points.len());
-	Ok(())
+	instructions.points.len()
 }
 
-fn part_2(mut instructions: Instructions) -> input::Result {
+fn part_2(mut instructions: Instructions) {
 	println!("{}", instructions);
 	while instructions.fold() {}
 	println!("{}", instructions);
-	Ok(())
 }
 
-fn main() -> input::Result {
-	let instructions = load_instructions()?;
-	part_1(instructions.clone())?;
-	part_2(instructions)
+fn main() -> aoc_utils::Result {
+	let instructions = load_instructions(aoc_utils::input::read_lines()?)?;
+	let number_of_points = part_1(instructions.clone());
+	println!(
+		"Number of points: {}",
+		aoc_utils::output::highlight(number_of_points)
+	);
+
+	part_2(instructions);
+	Ok(())
 }
