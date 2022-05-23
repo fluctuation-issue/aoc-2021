@@ -1,10 +1,8 @@
-use aoc_utils::input::read_lines_to_vec;
-
 #[derive(Clone)]
 struct Grid {
 	width: usize,
 	height: usize,
-	cases: Vec<u32>
+	cases: Vec<u32>,
 }
 
 impl Grid {
@@ -14,22 +12,24 @@ impl Grid {
 	}
 
 	fn neighbour_coordinates(&self, x: usize, y: usize) -> Vec<(usize, usize)> {
-		(0..9).filter_map(|i| {
-			if i == 4 {
-				return None
-			}
-			let x_offset = i % 3;
-			let y_offset = i / 3;
-			if (x_offset < 1 && x < 1) || (y_offset < 1 && y < 1) {
-				return None
-			}
-			let coordinates = (x + x_offset - 1, y + y_offset - 1);
-			if !self.coordinates_valid(coordinates.0, coordinates.1) {
-				None
-			} else {
-				Some(coordinates)
-			}
-		}).collect()
+		(0..9)
+			.filter_map(|i| {
+				if i == 4 {
+					return None;
+				}
+				let x_offset = i % 3;
+				let y_offset = i / 3;
+				if (x_offset < 1 && x < 1) || (y_offset < 1 && y < 1) {
+					return None;
+				}
+				let coordinates = (x + x_offset - 1, y + y_offset - 1);
+				if !self.coordinates_valid(coordinates.0, coordinates.1) {
+					None
+				} else {
+					Some(coordinates)
+				}
+			})
+			.collect()
 	}
 
 	/// Return the number of flashes in this step.
@@ -37,7 +37,11 @@ impl Grid {
 		let mut number_of_flashes = 0;
 		let mut next = self.cases.iter().map(|i| i + 1).collect::<Vec<_>>();
 		let mut flashed = next.iter().map(|_| false).collect::<Vec<_>>();
-		let mut to_flash = next.iter().enumerate().filter_map(|(i, level)| if *level > 9 { Some(i) } else { None }).collect::<Vec<_>>();
+		let mut to_flash = next
+			.iter()
+			.enumerate()
+			.filter_map(|(i, level)| if *level > 9 { Some(i) } else { None })
+			.collect::<Vec<_>>();
 		while !to_flash.is_empty() {
 			let mut new_to_flash = Vec::new();
 			number_of_flashes += to_flash.len();
@@ -53,7 +57,7 @@ impl Grid {
 							9 => {
 								new_to_flash.push(neighbour_index);
 								next[neighbour_index] = 0;
-							},
+							}
 							level => next[neighbour_index] = level + 1,
 						}
 					}
@@ -68,30 +72,44 @@ impl Grid {
 
 impl std::fmt::Display for Grid {
 	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-		self.cases.iter().enumerate().for_each(|(i, case)| {
-			if *case == 0 { write!(f, "\x1b[1;31m{}\x1b[0m", case) } else { write!(f, "{}", case) }.unwrap();
-			if i % self.width == self.width - 1 {
-				writeln!(f, "").unwrap();
+		for (i, case) in self.cases.iter().enumerate() {
+			if *case == 0 {
+				write!(f, "\x1b[1;31m{}\x1b[0m", case)?;
+			} else {
+				write!(f, "{}", case)?;
 			}
-		});
+
+			if i % self.width == self.width - 1 {
+				writeln!(f)?;
+			}
+		}
 		Ok(())
 	}
 }
 
-fn read_octopuses() -> Result<Grid, Box<dyn std::error::Error>> {
+fn read_octopuses(lines: &[String]) -> aoc_utils::Result<Grid> {
 	let mut result = Vec::new();
-	let grid = read_lines_to_vec()?.into_iter().map(|line| {
-		line.chars().filter_map(|character| character.to_digit(10)).collect::<Vec<_>>()
-	}).collect::<Vec<_>>();
+	let grid = lines
+		.iter()
+		.map(|line| {
+			line.chars()
+				.filter_map(|character| character.to_digit(10))
+				.collect::<Vec<_>>()
+		})
+		.collect::<Vec<_>>();
 	assert!(!grid.is_empty(), "must provided at least one line");
 
 	for line in &grid {
 		result.extend(line);
 	}
-	Ok(Grid { width: grid[0].len(), height: grid.len(), cases: result})
+	Ok(Grid {
+		width: grid[0].len(),
+		height: grid.len(),
+		cases: result,
+	})
 }
 
-fn part_1(mut grid: Grid) -> aoc_utils::input::Result {
+fn part_1(mut grid: Grid) -> usize {
 	pub const STEPS: usize = 100;
 	let mut result = 0;
 	println!("Before any steps\n{}", grid);
@@ -101,11 +119,10 @@ fn part_1(mut grid: Grid) -> aoc_utils::input::Result {
 			println!("Step {}\n{}", step + 1, grid);
 		}
 	}
-	println!("Flashes: {}", result);
-	Ok(())
+	result
 }
 
-fn part_2(mut grid: Grid) -> aoc_utils::input::Result {
+fn part_2(mut grid: Grid) -> usize {
 	let mut step = 0;
 	println!("Before any steps\n{}", grid);
 	loop {
@@ -115,15 +132,23 @@ fn part_2(mut grid: Grid) -> aoc_utils::input::Result {
 		}
 		let flashes = grid.step();
 		if flashes == grid.width * grid.height {
-			break
+			break;
 		}
 	}
-	println!("Synchronized flashes: {}", step);
-	Ok(())
+	step
 }
 
-fn main() -> aoc_utils::input::Result {
-	let grid = read_octopuses()?;
-	part_1(grid.clone())?;
-	part_2(grid)
+fn main() -> aoc_utils::Result {
+	let grid = read_octopuses(&aoc_utils::input::read_lines_to_vec()?)?;
+
+	let flashes = part_1(grid.clone());
+	println!("Flashes: {}", aoc_utils::output::highlight(flashes));
+
+	let step = part_2(grid);
+	println!(
+		"Synchronized flashes: {}",
+		aoc_utils::output::highlight(step)
+	);
+
+	Ok(())
 }
