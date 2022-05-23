@@ -1,4 +1,4 @@
-use aoc_utils;
+use std::io::Write;
 
 #[derive(Clone)]
 struct Grid {
@@ -10,27 +10,43 @@ struct Grid {
 impl std::fmt::Display for Grid {
 	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		for y in 0..self.height {
-			writeln!(f, "{}", self.cases[y*self.width..(y+1)*self.width].iter().filter_map(|digit| char::from_digit(*digit as u32, 10)).collect::<String>())?;
+			writeln!(
+				f,
+				"{}",
+				self.cases[y * self.width..(y + 1) * self.width]
+					.iter()
+					.filter_map(|digit| char::from_digit(*digit as u32, 10))
+					.collect::<String>()
+			)?;
 		}
 		Ok(())
 	}
 }
 
 impl Grid {
-	fn load() -> Result<Self, Box<dyn std::error::Error>> {
-		let mut lines = aoc_utils::input::read_lines()?;
+	fn load(mut lines: aoc_utils::input::Lines) -> aoc_utils::Result<Self> {
 		let first_line = lines.next().expect("can not get the firt line")?;
 		let width = first_line.len();
-		let mut cases: Vec<u8> = first_line.chars().filter_map(|character| Some(character.to_digit(10)? as u8)).collect();
+		let mut cases: Vec<u8> = first_line
+			.chars()
+			.filter_map(|character| Some(character.to_digit(10)? as u8))
+			.collect();
 		let mut height = 1;
 
 		for line in lines {
 			let line = line?;
 			height += 1;
-			cases.extend(line.chars().filter_map(|character| Some(character.to_digit(10)? as u8)));
+			cases.extend(
+				line.chars()
+					.filter_map(|character| Some(character.to_digit(10)? as u8)),
+			);
 		}
 
-		Ok(Self { width, height, cases })
+		Ok(Self {
+			width,
+			height,
+			cases,
+		})
 	}
 
 	fn risk_level(&self, x: usize, y: usize) -> u8 {
@@ -38,79 +54,7 @@ impl Grid {
 	}
 }
 
-#[derive(Debug)]
-enum Direction {
-	Right,
-	Bottom,
-	Both,
-}
-
-#[derive(Debug)]
-struct Lowest {
-	direction: Direction,
-	sum: u32
-}
-
-fn find_lowest_directions(grid: &Grid) -> Vec<Lowest> {
-	let mut lowest_directions = Vec::new();
-	for _ in 0..grid.cases.len() {
-		lowest_directions.push(Lowest { direction: Direction::Right, sum: 0 });
-	}
-	let last = lowest_directions.len() - 1;
-	lowest_directions[last].sum = grid.risk_level(grid.width - 1, grid.height - 1) as u32;
-
-	let generations = 2 * std::cmp::max(grid.width, grid.height);
-	for generation in 2..generations {
-		let positions = (0..generation).zip((0..generation).rev()).filter_map(|(x, y)| if x + 1 > grid.width || y + 1 > grid.height { None } else { Some((grid.width - x - 1, grid.height - y - 1)) }).collect::<Vec<_>>();
-		for (x, y) in positions {
-			let direction;
-			let sum;
-			if x + 1 == grid.width {
-				direction = Direction::Bottom;
-				sum = lowest_directions[x + (y + 1) * grid.width].sum;
-			} else if y + 1 == grid.height {
-				direction = Direction::Right;
-				sum = lowest_directions[x + 1 + y * grid.width].sum;
-			} else {
-				let sum_right = lowest_directions[x + 1 + y * grid.width].sum;
-				let sum_bottom = lowest_directions[x + (y + 1) * grid.width].sum;
-				match sum_right.cmp(&sum_bottom) {
-					std::cmp::Ordering::Equal => {
-						direction = Direction::Both;
-						sum = sum_right;
-					}
-					std::cmp::Ordering::Greater => {
-						direction = Direction::Bottom;
-						sum = sum_bottom;
-					},
-					std::cmp::Ordering::Less => {
-						direction = Direction::Right;
-						sum = sum_right;
-					},
-				}
-			}
-			lowest_directions[x + y * grid.width].sum = sum + grid.risk_level(x, y) as u32;
-			lowest_directions[x + y * grid.width].direction = direction;
-		}
-	}
-	lowest_directions
-}
-
-fn bottom_left_lowest_path(width: usize, height: usize, lowest_directions: &Vec<Lowest>) -> Vec<(usize, usize)> {
-	let mut x = 0;
-	let mut y = 0;
-	let mut path = Vec::new();
-	while x < width && y < height {
-		path.push((x, y));
-		match lowest_directions[x + y * width].direction {
-			Direction::Right => x += 1,
-			_ => y += 1,
-		}
-	}
-	path
-}
-
-fn print_path(grid: &Grid, path: &Vec<(usize, usize)>) {
+fn print_path(grid: &Grid, path: &[(usize, usize)]) {
 	for y in 0..grid.height {
 		for x in 0..grid.width {
 			if path.contains(&(x, y)) {
@@ -119,16 +63,21 @@ fn print_path(grid: &Grid, path: &Vec<(usize, usize)>) {
 				print!("{}", grid.risk_level(x, y));
 			}
 		}
-		println!("");
+		println!();
 	}
 }
 
-fn part_1(grid: Grid) {
+fn part_1(grid: &Grid) -> u32 {
 	println!("======\nPART 1");
-	let lowest_directions = find_lowest_directions(&grid);
-	let path = bottom_left_lowest_path(grid.width, grid.height, &lowest_directions);
-	print_path(&grid, &path);
-	println!("Result: {}", lowest_directions[0].sum - grid.risk_level(0, 0) as u32);
+	let path = find_lowest_path(grid)
+		.expect("can not find path")
+		.into_iter()
+		.map(|point| (point.0, point.1))
+		.collect::<Vec<_>>();
+	print_path(grid, &path);
+	path.iter().skip(1).fold(0, |acc, point| {
+		acc + grid.risk_level(point.0, point.1) as u32
+	})
 }
 
 fn scaled(mut grid: Grid, factor: usize) -> Grid {
@@ -146,7 +95,8 @@ fn scaled(mut grid: Grid, factor: usize) -> Grid {
 				let new_y = tile_y * origin_height + y;
 				for x in 0..origin_width {
 					let new_x = tile_x * origin_width + x;
-					grid.cases[new_x + new_y * grid.width] = (cases[x + y * origin_width] + risk_level_increment - 1) % 9 + 1;
+					grid.cases[new_x + new_y * grid.width] =
+						(cases[x + y * origin_width] + risk_level_increment - 1) % 9 + 1;
 				}
 			}
 		}
@@ -154,7 +104,7 @@ fn scaled(mut grid: Grid, factor: usize) -> Grid {
 	grid
 }
 
-#[derive(Hash,Eq,PartialEq,Clone,Debug)]
+#[derive(Hash, Eq, PartialEq, Clone, Debug)]
 struct Point(usize, usize);
 
 fn find_lowest_path(grid: &Grid) -> Result<Vec<Point>, ()> {
@@ -217,9 +167,11 @@ fn find_lowest_path(grid: &Grid) -> Result<Vec<Point>, ()> {
 		neighbour_offset_x((index + 2) % 4)
 	}
 
-	fn reconstruct_path(came_from: &std::collections::HashMap<Point, Point>, mut current: Point) -> Vec<Point> {
-		let mut result = Vec::new();
-		result.push(current.clone());
+	fn reconstruct_path(
+		came_from: &std::collections::HashMap<Point, Point>,
+		mut current: Point,
+	) -> Vec<Point> {
+		let mut result = vec![current.clone()];
 		while came_from.contains_key(&current) {
 			current = came_from.get(&current).unwrap().clone();
 			result.insert(0, current.clone());
@@ -232,25 +184,27 @@ fn find_lowest_path(grid: &Grid) -> Result<Vec<Point>, ()> {
 	}
 
 	fn neighbours(point: &Point, grid: &Grid) -> Vec<Point> {
-		(0..4).filter_map(|i| {
-			let offset_x = neighbour_offset_x(i);
-			let offset_y = neighbour_offset_y(i);
-			if (point.0 < 1 && offset_x < 0) || (point.1 < 1 && offset_y < 0) {
-				None
-			} else {
-				let x = (point.0 as i32 + offset_x) as usize;
-				let y = (point.1 as i32 + offset_y) as usize;
-				if x + 1 > grid.width || y + 1 > grid.height {
+		(0..4)
+			.filter_map(|i| {
+				let offset_x = neighbour_offset_x(i);
+				let offset_y = neighbour_offset_y(i);
+				if (point.0 < 1 && offset_x < 0) || (point.1 < 1 && offset_y < 0) {
 					None
 				} else {
-					Some(Point(x, y))
+					let x = (point.0 as i32 + offset_x) as usize;
+					let y = (point.1 as i32 + offset_y) as usize;
+					if x + 1 > grid.width || y + 1 > grid.height {
+						None
+					} else {
+						Some(Point(x, y))
+					}
 				}
-			}
-		}).collect()
+			})
+			.collect()
 	}
 
 	let start = Point(0, 0);
-	let goal = Point(grid.width-1, grid.height-1);
+	let goal = Point(grid.width - 1, grid.height - 1);
 	let mut came_from = std::collections::HashMap::<Point, Point>::new();
 	let mut open_set = std::collections::HashSet::<Point>::new();
 	open_set.insert(start.clone());
@@ -264,21 +218,24 @@ fn find_lowest_path(grid: &Grid) -> Result<Vec<Point>, ()> {
 		} else {
 			let mut iter = open_set.iter();
 			let first = iter.next().unwrap();
-			let first_f = *f_score.get(&first).unwrap_or(&u32::MAX);
+			let first_f = *f_score.get(first).unwrap_or(&u32::MAX);
 			iter.fold((first, first_f), |acc, current| {
-				let new_f = *f_score.get(&current).unwrap_or(&u32::MAX);
+				let new_f = *f_score.get(current).unwrap_or(&u32::MAX);
 				if new_f < acc.1 {
 					(current, new_f)
 				} else {
 					acc
 				}
-			}).0.clone()
+			})
+			.0
+			.clone()
 		};
 		if current == goal {
-			return Ok(reconstruct_path(&came_from, current))
+			return Ok(reconstruct_path(&came_from, current));
 		}
 		open_set.remove(&current);
-		println!("{}", open_set.len());
+		print!("\x1b[1K\x1b[1G{}", open_set.len());
+		std::io::stdout().flush().unwrap();
 		for neighbour in neighbours(&current, grid) {
 			let g_score_attempt = match g_score.get(&current) {
 				Some(score) => score + grid.cases[neighbour.0 + neighbour.1 * grid.width] as u32,
@@ -298,22 +255,35 @@ fn find_lowest_path(grid: &Grid) -> Result<Vec<Point>, ()> {
 	}
 
 	Err(())
-
 }
 
-fn part_2(grid: Grid) {
+fn part_2(grid: Grid) -> u32 {
 	println!("======\nPART 2");
 	let grid = scaled(grid, 5);
-	let path = find_lowest_path(&grid).expect("can not find path").into_iter().map(|point| (point.0, point.1)).collect::<Vec<_>>();
-	let sum = path.iter().skip(1).fold(0, |acc, point| acc + grid.risk_level(point.0, point.1) as u32);
-	println!("Total risk level: {}", sum);
+	let path = find_lowest_path(&grid)
+		.expect("can not find path")
+		.into_iter()
+		.map(|point| (point.0, point.1))
+		.collect::<Vec<_>>();
+	path.iter().skip(1).fold(0, |acc, point| {
+		acc + grid.risk_level(point.0, point.1) as u32
+	})
 }
 
 fn main() -> aoc_utils::Result {
-	let grid = Grid::load()?;
+	let grid = Grid::load(aoc_utils::input::read_lines()?)?;
 	println!("{}", grid);
-	part_1(grid.clone());
-	part_2(grid);
+
+	let lowest_risk_sum = part_1(&grid);
+	println!(
+		"Lowest risk sum: {}",
+		aoc_utils::output::highlight(lowest_risk_sum)
+	);
+
+	let total_risk_sum = part_2(grid);
+	println!(
+		"Total risk sum: {}",
+		aoc_utils::output::highlight(total_risk_sum)
+	);
 	Ok(())
 }
-
