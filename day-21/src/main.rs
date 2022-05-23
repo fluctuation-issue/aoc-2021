@@ -18,12 +18,12 @@ fn part_2(real_dirac_dice_game: RealDiracDiceGame) -> aoc_utils::Result<u64> {
 
 fn main() -> aoc_utils::Result {
 	let game = DiracDiceGame::try_from(aoc_utils::input::read_lines()?)?;
-	println!("Part 1: {}", part_1(game)?);
+	println!("Part 1: {}", aoc_utils::output::highlight(part_1(game)?));
 	let game = RealDiracDiceGame::try_from(aoc_utils::input::read_lines()?)?;
 
-	println!("");
+	println!();
 	let before = std::time::Instant::now();
-	println!("Part 2: {}", part_2(game)?);
+	println!("Part 2: {}", aoc_utils::output::highlight(part_2(game)?));
 	println!("{:?}", before.elapsed());
 	Ok(())
 }

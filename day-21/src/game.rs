@@ -58,8 +58,8 @@ impl DiracDiceGame {
 impl std::convert::TryFrom<aoc_utils::Lines> for DiracDiceGame {
 	type Error = Box<dyn std::error::Error>;
 	fn try_from(mut lines: aoc_utils::Lines) -> aoc_utils::Result<Self> {
-		let player_1_position = lines.next().expect("first line")?.split(":").nth(1).map(|component| component.trim().parse::<u32>()).expect("player position must be separated with a ':'")?;
-		let player_2_position = lines.next().expect("first line")?.split(":").nth(1).map(|component| component.trim().parse::<u32>()).expect("player position must be separated with a ':'")?;
+		let player_1_position = lines.next().expect("first line")?.split(':').nth(1).map(|component| component.trim().parse::<u32>()).expect("player position must be separated with a ':'")?;
+		let player_2_position = lines.next().expect("first line")?.split(':').nth(1).map(|component| component.trim().parse::<u32>()).expect("player position must be separated with a ':'")?;
 		let board_game = BoardGame { player_1_position, player_1_score: 0, player_1_turn: true, player_2_position, player_2_score: 0, max_score: MAX_SCORE };
 		Ok(DiracDiceGame { board_game, dice: Box::new(DiracDice::default()) })
 	}
@@ -69,14 +69,9 @@ trait Dice {
 	fn roll(&mut self) -> u32;
 }
 
+#[derive(Default)]
 struct DiracDice {
 	counter: u32,
-}
-
-impl Default for DiracDice {
-	fn default() -> Self {
-		Self { counter: 0 }
-	}
 }
 
 impl Dice for DiracDice {
