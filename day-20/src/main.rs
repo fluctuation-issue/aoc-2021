@@ -160,17 +160,3 @@ fn main() -> aoc_utils::Result {
 	part_2(image);
 	Ok(())
 }
-
-#[cfg(test)]
-mod tests {
-	use super::Image;
-	#[test]
-	fn example_2() {
-		let lines = aoc_utils::input::read_lines_from_file("../day_20/puzzle/example_2.txt")
-			.expect("input file not found");
-		let mut image = Image::load(lines).expect("can not parse input image");
-		image.enhance();
-		image.enhance();
-		assert_eq!(image.lit(), 5326);
-	}
-}

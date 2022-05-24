@@ -87,28 +87,3 @@ fn main() -> aoc_utils::Result {
 	);
 	Ok(())
 }
-
-#[cfg(test)]
-mod tests {
-	use super::{part_1, part_2};
-
-	#[test]
-	fn test_example_part_1() {
-		aoc_utils::test::assert_solution_from_example(
-			part_1,
-			aoc_utils::test::ExampleInputFilePath::Default,
-			1,
-		)
-		.expect("could not parse example for part 1");
-	}
-
-	#[test]
-	fn test_example_part_2() {
-		aoc_utils::test::assert_solution_from_example(
-			part_2,
-			aoc_utils::test::ExampleInputFilePath::Default,
-			2,
-		)
-		.expect("could not parse example for part 2");
-	}
-}

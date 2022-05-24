@@ -176,6 +176,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "day-25"
+version = "0.1.0"
+dependencies = [
+ "aoc-utils",
+ "path-finding",
+]
+
+[[package]]
 name = "path-finding"
 version = "0.1.0"
 dependencies = [
