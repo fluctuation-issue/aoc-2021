@@ -208,7 +208,7 @@ fn part_2(target_area: &TargetArea) {
 
 fn main() -> aoc_utils::Result {
 	let target_area = TargetArea::load()?;
-	println!("{:?}", target_area);
+	eprintln!("Target area: {}", aoc_utils::output::highlight_soft(format!("{:?}", target_area)));
 	part_1(&target_area);
 	part_2(&target_area);
 	Ok(())
