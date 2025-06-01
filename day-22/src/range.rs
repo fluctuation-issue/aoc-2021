@@ -103,7 +103,6 @@ pub fn find_all_ranges(ranges: &[InclusiveRange]) -> Vec<InclusiveRange> {
 	}
 	intersection_groups
 		.into_iter()
-		.map(reduce_intersection_group)
-		.flatten()
+		.flat_map(reduce_intersection_group)
 		.collect()
 }
