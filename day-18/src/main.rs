@@ -22,7 +22,7 @@ fn part_1(lines: &[String]) {
 		.collect::<Result<Vec<_>, _>>()
 		.unwrap();
 	let sum = make_snail_numbers_sum(numbers);
-	println!("Sum: {}", sum.borrow());
+	eprintln!("Sum: {}", sum.borrow());
 	println!(
 		"Magnitude: {}",
 		aoc_utils::output::highlight(sum.borrow().magnitude())
@@ -64,8 +64,8 @@ fn part_2(lines: &[String]) -> aoc_utils::Result {
 		"Max magnitude: {}",
 		aoc_utils::output::highlight(max_magnitude)
 	);
-	println!("Lhs: {} {}", max_lhs_index, lines[max_lhs_index]);
-	println!("Rhs: {} {}", max_rhs_index, lines[max_rhs_index]);
+	eprintln!("Lhs: {} {}", max_lhs_index, lines[max_lhs_index]);
+	eprintln!("Rhs: {} {}", max_rhs_index, lines[max_rhs_index]);
 	Ok(())
 }
 
