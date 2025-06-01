@@ -112,11 +112,11 @@ fn read_octopuses(lines: &[String]) -> aoc_utils::Result<Grid> {
 fn part_1(mut grid: Grid) -> usize {
 	pub const STEPS: usize = 100;
 	let mut result = 0;
-	println!("Before any steps\n{}", grid);
+	eprintln!("Before any steps\n{}", grid);
 	for step in 0..STEPS {
 		result += grid.step();
 		if step < 10 || step % 10 == 9 {
-			println!("Step {}\n{}", step + 1, grid);
+			eprintln!("Step {}\n{}", step + 1, grid);
 		}
 	}
 	result
@@ -124,11 +124,11 @@ fn part_1(mut grid: Grid) -> usize {
 
 fn part_2(mut grid: Grid) -> usize {
 	let mut step = 0;
-	println!("Before any steps\n{}", grid);
+	eprintln!("Before any steps\n{}", grid);
 	loop {
 		step += 1;
 		if step < 10 || step % 10 == 9 {
-			println!("Step {}\n{}", step + 1, grid);
+			eprintln!("Step {}\n{}", step + 1, grid);
 		}
 		let flashes = grid.step();
 		if flashes == grid.width * grid.height {
