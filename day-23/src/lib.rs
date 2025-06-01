@@ -349,7 +349,7 @@ fn insert_seen_amphipod_positions(
 	seen_positions: &mut HashSet<Vec<AmphipodPosition>>,
 	positions: &[AmphipodPosition],
 ) {
-	let mut positions: Vec<AmphipodPosition> = positions.iter().copied().collect();
+	let mut positions: Vec<AmphipodPosition> = positions.to_vec();
 	positions.sort();
 	seen_positions.insert(positions);
 }
