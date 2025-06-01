@@ -21,7 +21,11 @@ fn part_1(binary_numbers: &[String]) -> i32 {
 		}
 	}
 	let epsilon = !gamma & ((1 << bits_count) - 1);
-	println!("gamma {} epsilon {}", gamma, epsilon);
+	eprintln!(
+		"gamma {} epsilon {}",
+		aoc_utils::output::highlight_soft(gamma),
+		aoc_utils::output::highlight_soft(epsilon)
+	);
 	gamma * epsilon
 }
 
