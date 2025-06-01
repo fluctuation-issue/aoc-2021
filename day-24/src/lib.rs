@@ -1,113 +1,67 @@
-pub enum AluInstruction {
-	Input(Register),
-	Add(Register, PlaceholderValue),
-	Mod(Register, PlaceholderValue),
-	Div(Register, PlaceholderValue),
-	Mul(Register, PlaceholderValue),
-	Eql(Register, PlaceholderValue),
+pub fn part_1(lines: &[String]) -> u64 {
+	solve(lines, true)
 }
 
-pub type Register = char;
-
-pub enum PlaceholderValue {
-	Register(Register),
-	Constant(i32),
+pub fn part_2(lines: &[String]) -> u64 {
+	solve(lines, false)
 }
 
-#[derive(Debug)]
-pub enum ParseAluInstructionError {
-	InstructionUnknown(String),
-	InstructionMissing,
-	RegisterMissing,
-	RegisterTooLong,
-	RegisterOutOfRange,
-	ArgumentMissing,
-	ParseInt(std::num::ParseIntError),
+fn solve(lines: &[String], is_part_1: bool) -> u64 {
+	let (div1, div26) = get_relevant_adds(lines);
+	let model_no = get_model_no(&div1, &div26, is_part_1);
+	eprintln!("DIV01: {:?}", div1);
+	eprintln!("DIV26: {:?}", div26);
+	eprintln!("model_no: {:?}", model_no);
+	model_no
+		.iter()
+		.fold(0, |acc, &current| acc * 10 + current as u64)
 }
 
-impl std::fmt::Display for ParseAluInstructionError {
-	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-		match self {
-			Self::InstructionUnknown(instruction) => {
-				write!(f, "instruction `{}` is not known", instruction)
-			}
-			Self::InstructionMissing => write!(f, "instruction is missing"),
-			Self::RegisterMissing => write!(f, "register is missing"),
-			Self::RegisterTooLong => write!(f, "register is too long"),
-			Self::RegisterOutOfRange => write!(f, "register is out of range"),
-			Self::ArgumentMissing => write!(f, "argument is missing"),
-			Self::ParseInt(parse_int_error) => write!(f, "error parsing int: {}", parse_int_error),
-		}
-	}
-}
-
-impl std::error::Error for ParseAluInstructionError {}
-
-impl std::str::FromStr for AluInstruction {
-	type Err = ParseAluInstructionError;
-	fn from_str(input: &str) -> Result<Self, Self::Err> {
-		let mut words = input.split_whitespace();
-		let instruction = words.next().ok_or(Self::Err::InstructionMissing)?;
-		let register = parse_register(words.next().ok_or(Self::Err::RegisterMissing)?)?;
-		match instruction {
-			"inp" => Ok(Self::Input(register)),
-			"add" => {
-				let placeholder_value = parse_placeholder_value(&mut words)?;
-				Ok(Self::Add(register, placeholder_value))
-			}
-			"mod" => {
-				let placeholder_value = parse_placeholder_value(&mut words)?;
-				Ok(Self::Mod(register, placeholder_value))
-			}
-			"div" => {
-				let placeholder_value = parse_placeholder_value(&mut words)?;
-				Ok(Self::Div(register, placeholder_value))
-			}
-			"mul" => {
-				let placeholder_value = parse_placeholder_value(&mut words)?;
-				Ok(Self::Mul(register, placeholder_value))
-			}
-			"eql" => {
-				let placeholder_value = parse_placeholder_value(&mut words)?;
-				Ok(Self::Eql(register, placeholder_value))
-			}
-			_ => Err(Self::Err::InstructionUnknown(String::from(instruction))),
-		}
-	}
-}
-
-fn parse_register(word: &str) -> Result<Register, ParseAluInstructionError> {
-	if word.len() > 1 {
-		Err(ParseAluInstructionError::RegisterTooLong)
-	} else {
-		let letter = word.chars().next().unwrap();
-		if !('w'..='z').contains(&letter) {
-			Err(ParseAluInstructionError::RegisterOutOfRange)
+fn get_relevant_adds(lines: &[String]) -> (Vec<Option<i16>>, Vec<Option<i16>>) {
+	let (mut div1, mut div26) = (Vec::<Option<i16>>::new(), Vec::<Option<i16>>::new());
+	let mut i = 0;
+	while i < lines.len() {
+		if lines[i + 4].split_whitespace().nth(2) == Some("1") {
+			div1.push(
+				lines[i + 15]
+					.split_whitespace()
+					.nth(2)
+					.and_then(|s| s.parse::<i16>().ok()),
+			);
+			div26.push(None);
 		} else {
-			Ok(letter)
+			div1.push(None);
+			div26.push(
+				lines[i + 5]
+					.split_whitespace()
+					.nth(2)
+					.and_then(|s| s.parse::<i16>().ok()),
+			);
 		}
+		i += 18;
 	}
+	(div1, div26)
 }
 
-fn parse_placeholder_value<'a, I: std::iter::Iterator<Item = &'a str>>(
-	iterator: &mut I,
-) -> Result<PlaceholderValue, ParseAluInstructionError> {
-	let placeholder_value_string = iterator
-		.next()
-		.ok_or(ParseAluInstructionError::ArgumentMissing)?;
-	let is_numeric = (placeholder_value_string.starts_with('-')
-		&& placeholder_value_string[1..]
-			.chars()
-			.all(|character| character.is_ascii_digit()))
-		|| placeholder_value_string
-			.chars()
-			.all(|character| character.is_ascii_digit());
-	if is_numeric {
-		let number = placeholder_value_string
-			.parse::<i32>()
-			.map_err(ParseAluInstructionError::ParseInt)?;
-		Ok(PlaceholderValue::Constant(number))
-	} else {
-		parse_register(placeholder_value_string).map(PlaceholderValue::Register)
+fn get_model_no(div1: &[Option<i16>], div26: &[Option<i16>], is_part_1: bool) -> [i16; 14] {
+	let mut model_no = [0i16; 14];
+	let mut stack = Vec::new();
+	let start_digit = if is_part_1 { 9 } else { 1 };
+	for (i, dividors) in div1.iter().copied().zip(div26.iter().copied()).enumerate() {
+		let (a, b) = dividors;
+		if let Some(a) = a {
+			stack.push((i, a));
+		} else {
+			let (ia, a) = stack.pop().unwrap();
+			let diff = a + b.unwrap_or(0);
+			if is_part_1 {
+				model_no[ia] = std::cmp::min(start_digit, start_digit - diff);
+				model_no[i] = std::cmp::min(start_digit, start_digit + diff);
+			} else {
+				model_no[ia] = std::cmp::max(start_digit, start_digit - diff);
+				model_no[i] = std::cmp::max(start_digit, start_digit + diff);
+			}
+		}
 	}
+	model_no
 }
