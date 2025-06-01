@@ -5,7 +5,7 @@ fn find_least_fuel_position<F: Fn(i32, i32) -> i32>(
 	if crab_positions.is_empty() {
 		panic!("need at least one crab position");
 	}
-	let mut crab_positions = crab_positions.iter().copied().collect::<Vec<i32>>();
+	let mut crab_positions = crab_positions.to_vec();
 	crab_positions.sort_unstable();
 	let crab_positions = crab_positions;
 
@@ -21,7 +21,7 @@ fn find_least_fuel_position<F: Fn(i32, i32) -> i32>(
 			min_position = position;
 		}
 	}
-	println!("Min position {}", min_position);
+	eprintln!("Min position {}", aoc_utils::output::highlight_soft(min_position));
 	min
 }
 
