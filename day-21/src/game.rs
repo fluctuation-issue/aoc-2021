@@ -16,13 +16,13 @@ impl BoardGame {
 	fn play(&mut self, player_advance_by: u32) -> bool {
 		if self.player_1_turn {
 			self.player_1_position = (self.player_1_position - 1 + player_advance_by) % 10 + 1;
-			self.player_1_score += self.player_1_position as u32;
+			self.player_1_score += self.player_1_position;
 			if self.player_1_wins() {
 				return false
 			}
 		} else {
 			self.player_2_position = (self.player_2_position - 1 + player_advance_by) % 10 + 1;
-			self.player_2_score += self.player_2_position as u32;
+			self.player_2_score += self.player_2_position;
 			if self.player_2_score + 1 > self.max_score {
 				return false
 			}
