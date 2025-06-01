@@ -58,17 +58,17 @@ fn print_path(grid: &Grid, path: &[(usize, usize)]) {
 	for y in 0..grid.height {
 		for x in 0..grid.width {
 			if path.contains(&(x, y)) {
-				print!("\x1b[31m{}\x1b[0m", grid.risk_level(x, y));
+				eprint!("\x1b[31m{}\x1b[0m", grid.risk_level(x, y));
 			} else {
-				print!("{}", grid.risk_level(x, y));
+				eprint!("{}", grid.risk_level(x, y));
 			}
 		}
-		println!();
+		eprintln!();
 	}
 }
 
 fn part_1(grid: &Grid) -> u32 {
-	println!("======\nPART 1");
+	eprintln!("======\nPART 1");
 	let path = find_lowest_path(grid)
 		.expect("can not find path")
 		.into_iter()
@@ -234,8 +234,8 @@ fn find_lowest_path(grid: &Grid) -> Result<Vec<Point>, ()> {
 			return Ok(reconstruct_path(&came_from, current));
 		}
 		open_set.remove(&current);
-		print!("\x1b[1K\x1b[1G{}", open_set.len());
-		std::io::stdout().flush().unwrap();
+		eprint!("\x1b[1K\x1b[1G{}", open_set.len());
+		std::io::stderr().flush().unwrap();
 		for neighbour in neighbours(&current, grid) {
 			let g_score_attempt = match g_score.get(&current) {
 				Some(score) => score + grid.cases[neighbour.0 + neighbour.1 * grid.width] as u32,
@@ -258,7 +258,7 @@ fn find_lowest_path(grid: &Grid) -> Result<Vec<Point>, ()> {
 }
 
 fn part_2(grid: Grid) -> u32 {
-	println!("======\nPART 2");
+	eprintln!("======\nPART 2");
 	let grid = scaled(grid, 5);
 	let path = find_lowest_path(&grid)
 		.expect("can not find path")
@@ -272,7 +272,7 @@ fn part_2(grid: Grid) -> u32 {
 
 fn main() -> aoc_utils::Result {
 	let grid = Grid::load(aoc_utils::input::read_lines()?)?;
-	println!("{}", grid);
+	eprintln!("{}", grid);
 
 	let lowest_risk_sum = part_1(&grid);
 	println!(
