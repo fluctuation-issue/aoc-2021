@@ -138,11 +138,11 @@ impl std::fmt::Display for Image {
 }
 
 fn part_1(mut image: Image) {
-	println!("{}", image);
+	eprintln!("{}", image);
 	image.enhance();
-	println!("{}", image);
+	eprintln!("{}", image);
 	image.enhance();
-	println!("{}", image);
+	eprintln!("{}", image);
 	println!("Lit: {}", aoc_utils::output::highlight(image.lit()));
 }
 
