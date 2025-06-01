@@ -92,8 +92,8 @@ fn part_1(numbers: &[i32], mut boards: Vec<Board>) -> i32 {
 
 		for board in &boards {
 			if board.wins() {
-				println!("{:?}", board);
-				println!("Win number: {}", number,);
+				eprintln!("{:?}", board);
+				eprintln!("Win number: {}", aoc_utils::output::highlight_soft(number));
 				return board.win_score(*number);
 			}
 		}
@@ -108,10 +108,10 @@ fn part_2(numbers: &[i32], mut boards: Vec<Board>) -> i32 {
 		}
 
 		if boards.len() > 1 {
-			boards = boards.into_iter().filter(|board| !board.wins()).collect();
+			boards.retain(|board| !board.wins());
 		} else if boards[0].wins() {
-			println!("{:?}", boards[0]);
-			println!("Win number: {}", number,);
+			eprintln!("{:?}", boards[0]);
+			eprintln!("Win number: {}", aoc_utils::output::highlight_soft(number));
 			return boards[0].win_score(*number);
 		}
 	}
