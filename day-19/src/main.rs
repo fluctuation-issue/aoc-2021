@@ -43,7 +43,7 @@ fn transformation_list(keys: &[&(i32, i32)], from: i32) -> Option<Vec<(i32, i32)
 
 fn make_positions_relative(
 	transformations: &Transformations,
-	positions: &mut Vec<Position>,
+	positions: &mut [Position],
 	transformations_to_apply: &[(i32, i32)],
 ) {
 	for transformation_to_apply in transformations_to_apply {
@@ -141,7 +141,11 @@ fn part_2(
 
 	let scanners_with_position = scanner_positions.iter().zip(scanners).collect::<Vec<_>>();
 	for (position, scanner) in &scanners_with_position {
-		println!("Scanner with id {} has position: {}", scanner.id, position);
+		eprintln!(
+			"Scanner with id {} has position: {}",
+			scanner.id,
+			aoc_utils::output::highlight_soft(position)
+		);
 	}
 
 	let mut max_distance = 0;
@@ -159,13 +163,15 @@ fn part_2(
 			}
 		}
 	}
-	println!(
+	eprintln!(
 		"Max distance from scanner with id {}: {}",
-		scanners_with_position[lhs_index].1.id, scanners_with_position[lhs_index].0
+		scanners_with_position[lhs_index].1.id,
+		aoc_utils::output::highlight_soft(scanners_with_position[lhs_index].0)
 	);
-	println!(
+	eprintln!(
 		"Max distance to scanner with id {}: {}",
-		scanners_with_position[rhs_index].1.id, scanners_with_position[rhs_index].0
+		scanners_with_position[rhs_index].1.id,
+		aoc_utils::output::highlight(scanners_with_position[rhs_index].0)
 	);
 	println!(
 		"Manhattan distance: {}",

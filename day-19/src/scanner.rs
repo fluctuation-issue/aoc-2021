@@ -310,7 +310,7 @@ pub fn common_beacons(lhs: &Scanner, rhs: &Scanner) -> HashMap<usize, usize> {
 			.collect();
 		let mut best_rhs_beacon_index = 0;
 		let mut best_intersection = HashSet::new();
-		for (rhs_beacon_index, rhs_distances) in (&all_rhs_distances).iter().enumerate() {
+		for (rhs_beacon_index, rhs_distances) in all_rhs_distances.iter().enumerate() {
 			let current_intersection = lhs_distances
 				.intersection(rhs_distances)
 				.collect::<HashSet<_>>();
@@ -396,13 +396,13 @@ impl Columns {
 	) -> CoordinatesMap {
 		let make_column_absolute =
 			|column: &Vec<i32>| column.iter().map(|n| (*n).abs()).collect::<Vec<_>>();
-		let signed_relatives = vec![&self.relative_x, &self.relative_y, &self.relative_z];
-		let relatives = vec![
+		let signed_relatives = [&self.relative_x, &self.relative_y, &self.relative_z];
+		let relatives = [
 			make_column_absolute(&self.relative_x),
 			make_column_absolute(&self.relative_y),
 			make_column_absolute(&self.relative_z),
 		];
-		let indexes = vec![&self.reference_x, &self.reference_y, &self.reference_z]
+		let indexes = [&self.reference_x, &self.reference_y, &self.reference_z]
 			.iter()
 			.filter_map(|column| {
 				let column = make_column_absolute(column);
