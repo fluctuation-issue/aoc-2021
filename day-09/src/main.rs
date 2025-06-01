@@ -82,12 +82,12 @@ fn part_1(height_map: HeightMap) -> u32 {
 			if height_map.is_minimum(x, y) {
 				let risk_level = height + 1;
 				risk += risk_level as u32;
-				print!("\x1b[1;31m{}\x1b[0m", height);
+				eprint!("\x1b[1;31m{}\x1b[0m", height);
 			} else {
-				print!("{}", height);
+				eprint!("{}", height);
 			}
 		}
-		println!();
+		eprintln!();
 	}
 	risk
 }
@@ -154,18 +154,18 @@ fn part_2(height_map: HeightMap) -> usize {
 			match bassin_index {
 				Some(index) => {
 					let color = 31 + index;
-					print!("\x1b[1;{}m{}\x1b[0m", color, height);
+					eprint!("\x1b[1;{}m{}\x1b[0m", color, height);
 				}
 				None => {
 					if height == 9 {
-						print!("\x1b[1;34m{}\x1b[0m", height);
+						eprint!("\x1b[1;34m{}\x1b[0m", height);
 					} else {
-						print!("{}", height)
+						eprint!("{}", height)
 					}
 				}
 			}
 		}
-		println!();
+		eprintln!();
 	}
 	greatest_bassins
 		.iter()
