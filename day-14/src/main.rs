@@ -121,10 +121,10 @@ impl Polymerization {
 
 fn part_1(mut polymerization: NaivePolymerization) -> usize {
 	const STEPS: usize = 10;
-	println!("======");
-	println!("PART 1");
-	println!("======");
-	println!("{}", polymerization);
+	eprintln!("======");
+	eprintln!("PART 1");
+	eprintln!("======");
+	eprintln!("{}", polymerization);
 	for _ in 0..STEPS {
 		polymerization.step();
 	}
@@ -141,10 +141,10 @@ fn part_1(mut polymerization: NaivePolymerization) -> usize {
 				}
 				acc
 			});
-	println!("{:?}", elements);
+	eprintln!("{:?}", elements);
 	let least_frequent = elements.values().min().expect("no min");
 	let most_frequent = elements.values().max().expect("no max");
-	println!(
+	eprintln!(
 		"{} - {} = {}",
 		most_frequent,
 		least_frequent,
@@ -155,9 +155,9 @@ fn part_1(mut polymerization: NaivePolymerization) -> usize {
 
 fn part_2(mut polymerization: Polymerization) -> u128 {
 	const STEPS: usize = 40;
-	println!("======");
-	println!("PART 2");
-	println!("======");
+	eprintln!("======");
+	eprintln!("PART 2");
+	eprintln!("======");
 	for _ in 0..STEPS {
 		polymerization.step();
 	}
@@ -197,7 +197,7 @@ fn part_2(mut polymerization: Polymerization) -> u128 {
 			acc
 		});
 
-	let letters_to_increment_by_one = vec![polymerization.first, polymerization.last];
+	let letters_to_increment_by_one = [polymerization.first, polymerization.last];
 	let counts = counts
 		.into_iter()
 		.map(|(key, count)| {
@@ -214,8 +214,8 @@ fn part_2(mut polymerization: Polymerization) -> u128 {
 		.collect::<HashMap<_, _>>();
 	let least_frequent = counts.values().min().expect("no min");
 	let most_frequent = counts.values().max().expect("no max");
-	println!("{:?}", counts);
-	println!(
+	eprintln!("{:?}", counts);
+	eprintln!(
 		"{} - {} = {}",
 		most_frequent,
 		least_frequent,
