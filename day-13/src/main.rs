@@ -234,14 +234,14 @@ fn load_instructions(
 }
 
 fn part_1(mut instructions: Instructions) -> usize {
-	println!("{}", instructions);
+	eprintln!("{}", instructions);
 	instructions.fold();
-	println!("{}", instructions);
+	eprintln!("{}", instructions);
 	instructions.points.len()
 }
 
 fn part_2(mut instructions: Instructions) {
-	println!("{}", instructions);
+	eprintln!("{}", instructions);
 	while instructions.fold() {}
 	println!("{}", instructions);
 }
