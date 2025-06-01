@@ -15,7 +15,7 @@ fn brute_force(days: usize, mut fishes: Vec<i32>) -> Vec<i32> {
 			}
 		}
 		fishes = next_fishes.clone();
-		fishes.extend(std::iter::repeat(8).take(new_fishes_count));
+		fishes.extend(std::iter::repeat_n(8, new_fishes_count));
 	}
 	fishes
 }
@@ -92,7 +92,7 @@ fn part_1() -> Result<(), Box<dyn std::error::Error>> {
 	let fishes = load_fishes()?;
 	let fishes = brute_force(DAYS, fishes);
 	let circle_buffer_response = circle_buffer(DAYS)?;
-	println!("Using brute force: {}", fishes.len());
+	eprintln!("Using brute force: {}", aoc_utils::output::highlight(fishes.len()));
 	println!(
 		"Using circle buffer: {}",
 		aoc_utils::output::highlight(circle_buffer_response)
@@ -107,7 +107,7 @@ fn part_2() -> Result<(), Box<dyn std::error::Error>> {
 	let fishes = hash_map(DAYS, load_fishes()?);
 	let hash_map_sum = fishes.values().sum::<u128>();
 	let circle_buffer_response = circle_buffer(DAYS)?;
-	println!("Sum: {}", hash_map_sum);
+	eprintln!("Sum: {}", aoc_utils::output::highlight(hash_map_sum));
 	println!(
 		"Sum with circle buffer: {}",
 		aoc_utils::output::highlight(circle_buffer_response)
@@ -119,15 +119,15 @@ fn part_2() -> Result<(), Box<dyn std::error::Error>> {
 fn benchmark() -> aoc_utils::Result {
 	const DAYS: usize = 512;
 
-	println!("\n\nBENCHMARK");
+	eprintln!("\n\nBENCHMARK");
 	let now = std::time::Instant::now();
 	let fishes = hash_map(DAYS, load_fishes()?);
 	let hash_map_sum = fishes.values().sum::<u128>();
-	println!("Time with hashmap: {:?}", now.elapsed());
+	eprintln!("Time with hashmap: {:?}", now.elapsed());
 
 	let now = std::time::Instant::now();
 	let circle_buffer_result = circle_buffer(DAYS)?;
-	println!("Time with circle buffer: {:?}", now.elapsed());
+	eprintln!("Time with circle buffer: {:?}", now.elapsed());
 
 	assert_eq!(hash_map_sum, circle_buffer_result);
 	Ok(())
