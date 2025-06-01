@@ -72,7 +72,7 @@ fn move_south_facing_cucumbers(width: usize, height: usize, tiles: &mut [SeaCucu
 fn print_cucumbers(width: usize, height: usize, tiles: &[SeaCucumberDirection]) {
 	for y in 0..height {
 		for x in 0..width {
-			print!(
+			eprint!(
 				"{}",
 				match tiles[x + y * width] {
 					SeaCucumberDirection::East => '>',
@@ -81,7 +81,7 @@ fn print_cucumbers(width: usize, height: usize, tiles: &[SeaCucumberDirection]) 
 				}
 			);
 		}
-		println!();
+		eprintln!();
 	}
 }
 
@@ -90,7 +90,7 @@ fn main() -> aoc_utils::Result {
 		aoc_utils::input::read_lines_to_vec()?.iter(),
 		SeaCucumberDirection::Empty,
 	)?;
-	println!("w {} h {}", width, height);
+	eprintln!("w {} h {}", width, height);
 	let mut steps = 0;
 	let mut previous_tiles = vec![];
 
