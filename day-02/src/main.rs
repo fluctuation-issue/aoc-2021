@@ -14,7 +14,12 @@ enum SubmarineCommandParseError {
 
 impl std::fmt::Display for SubmarineCommandParseError {
 	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-		write!(f, "{:?}", self)
+        match self {
+            Self::CommandMissing => write!(f, "submarine error: command is missing"),
+            Self::AmountMissing => write!(f, "submarine error: amount is missing"),
+            Self::UnknownCommand => write!(f, "submarine error: command not recognized"),
+            Self::InvalidAmount(parse_int_error) => write!(f, "submarine error: invalid amount error = {}", parse_int_error)
+        }
 	}
 }
 
