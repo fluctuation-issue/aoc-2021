@@ -20,7 +20,7 @@ impl std::fmt::Display for Segment {
 
 fn push_segment(into: &mut HashMap<String, Segment>, from: &str, to: &str) {
 	match into.get_mut(from) {
-		Some(from) => (*from).outcomes.push(String::from(to)),
+		Some(from) => from.outcomes.push(String::from(to)),
 		None => {
 			into.insert(
 				String::from(from),
@@ -137,7 +137,7 @@ impl<'a> Walker<'a> {
 
 fn part_1(segments: &HashMap<String, Segment>) -> usize {
 	for segment in segments.values() {
-		println!("{}", segment);
+		eprintln!("{}", segment);
 	}
 	let mut walker = Walker::new(segments);
 	walker.walk();
@@ -146,14 +146,14 @@ fn part_1(segments: &HashMap<String, Segment>) -> usize {
 
 fn part_2(segments: &HashMap<String, Segment>) -> usize {
 	for segment in segments.values() {
-		println!("{}", segment);
+		eprintln!("{}", segment);
 	}
 	let mut walker = Walker::new(segments);
 	walker.walk_twice();
 
 	walker.paths.sort();
 	for path in &walker.paths {
-		println!("{:?}", path);
+		eprintln!("{:?}", path);
 	}
 	walker.paths.len()
 }
