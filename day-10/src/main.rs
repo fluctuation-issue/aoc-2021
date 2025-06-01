@@ -96,8 +96,8 @@ fn part_1(lines: &[String]) -> u64 {
 	for (line_index, line) in lines.iter().enumerate() {
 		let mut stack = std::collections::LinkedList::<ChunkItem>::new();
 		for (column_index, character) in line.chars().enumerate() {
-			let item: ChunkItem = character.try_into().expect("invlid character");
-			print!("{}", item);
+			let item: ChunkItem = character.try_into().expect("invalid character");
+			eprint!("{}", item);
 
 			if !item.open {
 				// the current item is a closing one
@@ -112,7 +112,7 @@ fn part_1(lines: &[String]) -> u64 {
 							bracket: last.bracket.clone(),
 							open: false,
 						};
-						print!(
+						eprint!(
 							"\terror at line {} column {}, found '{}' expected '{}'",
 							line_index + 1,
 							column_index + 1,
@@ -120,11 +120,11 @@ fn part_1(lines: &[String]) -> u64 {
 							expected
 						);
 
-						println!();
+						eprintln!();
 						for stack_item in stack {
-							print!("{}", stack_item);
+							eprint!("{}", stack_item);
 						}
-						println!("\n");
+						eprintln!("\n");
 						break;
 					}
 				}
@@ -132,21 +132,21 @@ fn part_1(lines: &[String]) -> u64 {
 				stack.push_back(item);
 			}
 		}
-		println!();
+		eprintln!();
 	}
 	score
 }
 
 fn part_2(lines: &[String]) -> u64 {
 	let mut scores = Vec::<u64>::new();
-	println!("==================================================================");
-	println!("PART 2");
+	eprintln!("==================================================================");
+	eprintln!("PART 2");
 
 	for (line_index, line) in lines.iter().enumerate() {
 		let mut stack = std::collections::LinkedList::<ChunkItem>::new();
 		for (column_index, character) in line.chars().enumerate() {
 			let item: ChunkItem = character.try_into().expect("invlid character");
-			print!("{}", item);
+			eprint!("{}", item);
 
 			if !item.open {
 				// the current item is a closing one
@@ -160,7 +160,7 @@ fn part_2(lines: &[String]) -> u64 {
 							bracket: last.bracket.clone(),
 							open: false,
 						};
-						print!(
+						eprint!(
 							"\terror at line {} column {}, found '{}' expected '{}'",
 							line_index + 1,
 							column_index + 1,
@@ -168,11 +168,11 @@ fn part_2(lines: &[String]) -> u64 {
 							expected
 						);
 
-						println!();
+						eprintln!();
 						for stack_item in &stack {
-							print!("{}", stack_item);
+							eprint!("{}", stack_item);
 						}
-						println!();
+						eprintln!();
 						stack.clear();
 						break;
 					}
@@ -182,12 +182,12 @@ fn part_2(lines: &[String]) -> u64 {
 			}
 		}
 		// end of a line
-		println!();
+		eprintln!();
 
 		// incomplete line
 		if !stack.is_empty() {
-			print!("\tline {} is imcomplete", line_index + 1);
-			println!();
+			eprint!("\tline {} is imcomplete", line_index + 1);
+			eprintln!();
 			/*
 				): 1 point.
 				]: 2 points.
@@ -205,14 +205,14 @@ fn part_2(lines: &[String]) -> u64 {
 			});
 			scores.push(current_score);
 			for stack_item in &stack {
-				print!("{}", stack_item);
+				eprint!("{}", stack_item);
 			}
-			println!();
+			eprintln!();
 		}
 	}
 	scores.sort_unstable();
 	let score = scores[scores.len() / 2];
-	println!("{:?}", scores);
+	eprintln!("{:?}", scores);
 	score
 }
 
