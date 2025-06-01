@@ -28,8 +28,7 @@ impl Bits {
 		let mut byte_position = self.position / 8;
 		let mut bit_position = self.position % 8;
 		let mut read_bits_count = 0;
-		let mut result = Vec::new();
-		result.resize(output_bytes_count, 0);
+		let mut result = vec![0; output_bytes_count];
 		let mut output_bit_position = 0;
 		let mut output_byte_position = 0;
 		while read_bits_count < max_bits {
@@ -209,17 +208,15 @@ fn parse_packet(bits: &mut Bits) -> Option<Packet> {
 	let standard_header = bits.read(6).expect("standard header")[0] >> 2;
 	let version = standard_header >> 3;
 	let id = standard_header & 0b00000111;
-	let content;
-	// literal packet
-	if id == 4 {
+	let content = if id == 4 {
+		// literal packet
 		let literal = parse_literal_packet_content(bits);
-		content = PacketContent::LiteralValue(literal);
-	}
-	// operator packet
-	else {
+		PacketContent::LiteralValue(literal)
+	} else {
+		// operator packet
 		let inner_packets = parse_operator_packet_content(bits);
-		content = PacketContent::Packets(inner_packets);
-	}
+		PacketContent::Packets(inner_packets)
+	};
 
 	let packet = Packet {
 		version,
@@ -265,7 +262,7 @@ fn version_sum(packet: &Packet) -> u32 {
 
 fn part_1(lines: aoc_utils::input::Lines) -> aoc_utils::Result<Vec<(String, Vec<Packet>)>> {
 	let mut result_packets = Vec::new();
-	println!("=====\nPART 1");
+	eprintln!("=====\nPART 1");
 	for line in lines {
 		let line = line?;
 		let packets = parse_hex_packets(&line);
@@ -280,12 +277,12 @@ fn part_1(lines: aoc_utils::input::Lines) -> aoc_utils::Result<Vec<(String, Vec<
 
 		result_packets.push((line, packets));
 	}
-	println!();
+	eprintln!();
 	Ok(result_packets)
 }
 
 fn part_2(packets_list: Vec<(String, Vec<Packet>)>) {
-	println!("=====\nPART 2");
+	eprintln!("=====\nPART 2");
 	for (line, packets) in packets_list {
 		let result = packets
 			.iter()
